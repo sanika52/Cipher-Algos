@@ -46,6 +46,7 @@ These are historical teaching ciphers. They are not secure against modern crypta
 
 ```text
 Cipher-Algos/
+├── Jenkinsfile
 ├── pom.xml
 ├── README.md
 ├── .gitignore
@@ -173,20 +174,30 @@ Run `mvn test` locally for the current pass/fail counts. This README does not cl
 
 ## Jenkins CI workflow
 
-The GitHub repository does not contain a `Jenkinsfile`. The Jenkins job is configured on the Jenkins controller, not in this source tree.
+The pipeline is defined in `Jenkinsfile` (Pipeline as Code). Jenkins should use **Pipeline script from SCM** and load that file from this repository.
 
-Observed pipeline stages:
+The job expects Jenkins tool names **Maven** and **JDK17**. `bat` is used because the Jenkins agent is Windows.
 
-| Stage | Purpose |
-|-------|---------|
-| **Tool Install** | Prepare JDK/Maven (or other tools) used by the job |
-| **Clone Code** | Check out this repository |
-| **Build** | Compile the Maven project |
-| **Unit Test** | Run the JUnit 5 suite (`mvn test` / Surefire) |
-| **API Test** | Present in the job. The exact commands are not stored in this repository, so they are not documented here. |
-| **Post Actions** | Job wrap-up (logs, test reports, or notifications as configured in Jenkins) |
+| Stage | What it runs |
+|-------|----------------|
+| **Tool Install** | Jenkins installs/uses the `Maven` and `JDK17` tools from the `tools` block (not a named `stage`) |
+| **Clone Code** | `git` checkout of `https://github.com/sanika52/Cipher-Algos.git`, branch `main` |
+| **Build** | `mvn clean compile` |
+| **Unit Test** | `mvn test` |
+| **API Test** | `echo API Test Stage` — placeholder only; this project has no HTTP API |
+| **Post Actions** | On success or failure: log a message and, if configured, send email with the Email Extension plugin |
 
-This pipeline is continuous integration (build and test). It does not deploy the application to a production environment.
+This is continuous integration (build and test). It does not deploy the application.
+
+### Point Jenkins at the Jenkinsfile
+
+1. Open the existing Pipeline job.
+2. Under **Pipeline**, set **Definition** to **Pipeline script from SCM**.
+3. **SCM:** Git. **Repository URL:** `https://github.com/sanika52/Cipher-Algos.git`.
+4. **Script Path:** `Jenkinsfile`.
+5. Save, then run the job once. Keep the old pasted script until that run is green.
+
+Optional build emails: add a job (or global) environment variable `BUILD_NOTIFICATION_EMAIL` with the address to notify. If it is unset, the pipeline skips `emailext` so a personal address is not stored in Git.
 
 ## Limitations
 
@@ -195,12 +206,12 @@ This pipeline is continuous integration (build and test). It does not deploy the
 - Default Java package (no `com.cipher...` package names)
 - Rail count of 1 returns the original text (valid edge case, not a typical classroom example)
 - Vigenère keys must contain at least one letter; other key characters are ignored
-- Jenkins **API Test** details are not in source control
+- **API Test** is a placeholder (`echo`); there is no application API to test
 
 ## Future improvements
 
 - Move classes into a named package (for example `com.cipher`)
-- Add a `Jenkinsfile` that matches the live job once those steps are confirmed
+- Replace the API Test placeholder if a real API is added
 - Optional code-coverage report in CI
 - Richer console error messages without changing cipher APIs
 
