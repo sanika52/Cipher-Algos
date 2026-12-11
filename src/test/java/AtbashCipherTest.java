@@ -51,4 +51,15 @@ public class AtbashCipherTest {
         String decrypted = AtbashCipher.process(encrypted);
         assertEquals(input, decrypted);
     }
+
+    @Test
+    void testSingleCharacter() {
+        assertEquals("Z", AtbashCipher.process("A"));
+        assertEquals("a", AtbashCipher.process("z"));
+    }
+
+    @Test
+    void testNullTextThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> AtbashCipher.process(null));
+    }
 }
