@@ -279,19 +279,19 @@ All displayed pipeline stages completed successfully, including source checkout,
 
 This screenshot shows the successful Jenkins build and the associated GitHub revision.
 
-![Jenkins Build Success](screenshots\JenkinsBuildSuccess.png)
+![Jenkins Build Success](screenshots/JenkinsBuildSuccess.png)
 
 #### 2. Jenkins Pipeline Stage Execution
 
 The pipeline visualization shows successful execution of all stages.
 
-![Jenkins Pipeline Stages](screenshots\JenkinsEmailNotification.png)
+![Jenkins Pipeline Stages](screenshots/JenkinsEmailNotification.png)
 
 #### 3. Automated Email Notification
 
 Jenkins sends an email notification after a successful build when email notifications are configured.
 
-![Jenkins Email Notification](screenshots\JenkinsPipelineStages.png)
+![Jenkins Email Notification](screenshots/JenkinsPipelineStages.png)
 
 ### Build Notifications
 
