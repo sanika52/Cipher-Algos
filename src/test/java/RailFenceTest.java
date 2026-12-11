@@ -45,4 +45,51 @@ public class RailFenceTest {
     void testLongerString() {
         assertEquals("RFEHALECCPEINIR", RailFence.encryptRailFence("RAILFENCECIPHER", 3));
     }
+
+    @Test
+    void testEmptyString() {
+        assertEquals("", RailFence.encryptRailFence("", 2));
+        assertEquals("", RailFence.decryptRailFence("", 2));
+    }
+
+    @Test
+    void testSingleCharacter() {
+        assertEquals("A", RailFence.encryptRailFence("A", 2));
+        assertEquals("A", RailFence.decryptRailFence("A", 2));
+    }
+
+    @Test
+    void testSingleRailReturnsOriginal() {
+        String text = "HELLO";
+        assertEquals(text, RailFence.encryptRailFence(text, 1));
+        assertEquals(text, RailFence.decryptRailFence(text, 1));
+    }
+
+    @Test
+    void testRailsGreaterThanTextLength() {
+        String text = "HI";
+        String encrypted = RailFence.encryptRailFence(text, 5);
+        assertEquals(text, encrypted);
+        assertEquals(text, RailFence.decryptRailFence(encrypted, 5));
+    }
+
+    @Test
+    void testInvalidRailCountThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> RailFence.encryptRailFence("HELLO", 0));
+        assertThrows(IllegalArgumentException.class, () -> RailFence.encryptRailFence("HELLO", -2));
+        assertThrows(IllegalArgumentException.class, () -> RailFence.decryptRailFence("HELLO", 0));
+    }
+
+    @Test
+    void testNullTextThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> RailFence.encryptRailFence(null, 2));
+        assertThrows(IllegalArgumentException.class, () -> RailFence.decryptRailFence(null, 2));
+    }
+
+    @Test
+    void testRoundTripWithSpacesAndPunctuation() {
+        String original = "Hello, World!";
+        String encrypted = RailFence.encryptRailFence(original, 3);
+        assertEquals(original, RailFence.decryptRailFence(encrypted, 3));
+    }
 }

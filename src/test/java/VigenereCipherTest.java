@@ -110,4 +110,44 @@ public class VigenereCipherTest {
         assertEquals("Rijvs123",
             VigenereCipher.encrypt("Hello123", "KEY"));
     }
+
+    @Test
+    public void testDecryptWithLowercaseKey() {
+        assertEquals("ATTACKATDAWN",
+            VigenereCipher.decrypt("LXFOPVEFRNHR", "lemon"));
+    }
+
+    @Test
+    public void testEmptyKeyThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+            () -> VigenereCipher.encrypt("HELLO", ""));
+        assertThrows(IllegalArgumentException.class,
+            () -> VigenereCipher.decrypt("HELLO", ""));
+    }
+
+    @Test
+    public void testKeyWithNoLettersThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+            () -> VigenereCipher.encrypt("HELLO", "123"));
+    }
+
+    @Test
+    public void testNullKeyThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+            () -> VigenereCipher.encrypt("HELLO", null));
+    }
+
+    @Test
+    public void testNullTextThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+            () -> VigenereCipher.encrypt(null, "KEY"));
+        assertThrows(IllegalArgumentException.class,
+            () -> VigenereCipher.decrypt(null, "KEY"));
+    }
+
+    @Test
+    public void testKeyWithNonLettersIsNormalized() {
+        assertEquals("LXFOPVEFRNHR",
+            VigenereCipher.encrypt("ATTACKATDAWN", "LE1MON"));
+    }
 }
