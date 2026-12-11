@@ -1,0 +1,34 @@
+# Maven
+target/
+
+# Compiled Java
+*.class
+
+# Packaged artifacts
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak
+*~
+hs_err_pid*
+replay_pid*
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

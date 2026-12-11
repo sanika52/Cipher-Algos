@@ -1,121 +1,121 @@
-
-
-import java.util.Arrays;
-
+/**
+ * Rail Fence cipher: writes the plaintext in a zigzag across a given number of rails,
+ * then reads row by row. Non-letter characters are treated like any other character.
+ */
 public class RailFence {
 
-    // Encrypt function
     public static String encryptRailFence(String text, int key) {
+        validateInput(text, key);
 
-        char[][] rail = new char[key][text.length()];
-
-        for (int i = 0; i < key; i++) {
-            Arrays.fill(rail[i], '\n');
+        if (text.isEmpty() || key == 1) {
+            return text;
         }
 
-        boolean dirDown = false;
-        int row = 0, col = 0;
+        int length = text.length();
+        char[][] rail = new char[key][length];
+        boolean[][] filled = new boolean[key][length];
 
-        for (int i = 0; i < text.length(); i++) {
+        boolean goingDown = false;
+        int row = 0;
+        int col = 0;
 
-            if (row == 0 || row == key - 1)
-                dirDown = !dirDown;
+        for (int i = 0; i < length; i++) {
+            if (row == 0 || row == key - 1) {
+                goingDown = !goingDown;
+            }
 
-            rail[row][col++] = text.charAt(i);
-
-            row += dirDown ? 1 : -1;
+            rail[row][col] = text.charAt(i);
+            filled[row][col] = true;
+            col++;
+            row += goingDown ? 1 : -1;
         }
 
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < key; i++) {
-            for (int j = 0; j < text.length(); j++) {
-                if (rail[i][j] != '\n')
+            for (int j = 0; j < length; j++) {
+                if (filled[i][j]) {
                     result.append(rail[i][j]);
+                }
             }
         }
-
         return result.toString();
     }
 
-    // Decrypt function
     public static String decryptRailFence(String cipher, int key) {
+        validateInput(cipher, key);
 
-        char[][] rail = new char[key][cipher.length()];
-
-        for (int i = 0; i < key; i++) {
-            Arrays.fill(rail[i], '\n');
+        if (cipher.isEmpty() || key == 1) {
+            return cipher;
         }
 
-        boolean dirDown = true;
-        int row = 0, col = 0;
+        int length = cipher.length();
+        char[][] rail = new char[key][length];
+        boolean[][] marked = new boolean[key][length];
 
-        // Mark positions
-        for (int i = 0; i < cipher.length(); i++) {
+        boolean goingDown = true;
+        int row = 0;
+        int col = 0;
 
-            if (row == 0)
-                dirDown = true;
-            if (row == key - 1)
-                dirDown = false;
+        for (int i = 0; i < length; i++) {
+            if (row == 0) {
+                goingDown = true;
+            }
+            if (row == key - 1) {
+                goingDown = false;
+            }
 
-            rail[row][col++] = '*';
-
-            row += dirDown ? 1 : -1;
+            marked[row][col] = true;
+            col++;
+            row += goingDown ? 1 : -1;
         }
 
-        // Fill cipher text
         int index = 0;
         for (int i = 0; i < key; i++) {
-            for (int j = 0; j < cipher.length(); j++) {
-                if (rail[i][j] == '*' && index < cipher.length()) {
+            for (int j = 0; j < length; j++) {
+                if (marked[i][j] && index < length) {
                     rail[i][j] = cipher.charAt(index++);
                 }
             }
         }
 
-        // Read zig-zag
         StringBuilder result = new StringBuilder();
         row = 0;
         col = 0;
 
-        for (int i = 0; i < cipher.length(); i++) {
+        for (int i = 0; i < length; i++) {
+            if (row == 0) {
+                goingDown = true;
+            }
+            if (row == key - 1) {
+                goingDown = false;
+            }
 
-            if (row == 0)
-                dirDown = true;
-            if (row == key - 1)
-                dirDown = false;
-
-            result.append(rail[row][col++]);
-
-            row += dirDown ? 1 : -1;
+            result.append(rail[row][col]);
+            col++;
+            row += goingDown ? 1 : -1;
         }
 
         return result.toString();
     }
 
-    // Wrapper function (called from main)
-    public static String processRailFence(String text, int key, boolean encrypt ) {
-
+    public static String processRailFence(String text, int key, boolean encrypt) {
         String output = encrypt
                 ? encryptRailFence(text, key)
                 : decryptRailFence(text, key);
 
         return "Operation : " + (encrypt ? "ENCRYPT" : "DECRYPT") + "\n"
-             + "Input Text: " + text + "\n"
-             + "Key        : " + key + "\n"
-             + "Output     : " + output + "\n"
-             + "------------------------------";
+                + "Input Text: " + text + "\n"
+                + "Key        : " + key + "\n"
+                + "Output     : " + output + "\n"
+                + "------------------------------";
     }
 
-    // // Main method
-    // public static void main(String[] args) {
-
-    //     // Encryption
-    //     System.out.println(processRailFence("attack at once", 2, true));
-    //     System.out.println(processRailFence("GeeksforGeeks", 3, true));
-
-    //     // Decryption
-    //     System.out.println(processRailFence("atc toctaka ne", 2, false));
-    //     System.out.println(processRailFence("GsGsekfrek eoe", 3, false));
-    // }
+    private static void validateInput(String text, int key) {
+        if (text == null) {
+            throw new IllegalArgumentException("Text must not be null");
+        }
+        if (key < 1) {
+            throw new IllegalArgumentException("Number of rails must be at least 1");
+        }
+    }
 }
-
